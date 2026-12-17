@@ -27,8 +27,8 @@ client.once(Events.ClientReady, (readyClient) => {
 
     //a) Para enviar el mensaje a un canal.
     //ID del canal donde quieres enviar el mensaje
-    //const canalID = "1338800303675281494"; //Reemplaza con el ID del canal que tenemos en el servidor de Discord.
-    const canalID = "1583131937852231833"; //Reemplaza con el ID del canal que tenemos en el servidor de Discord.
+    const canalID = "1338800303675281494"; //Reemplaza con el ID del canal que tenemos en el servidor de Discord.
+    //const canalID = "1583131937852231833"; //Reemplaza con el ID del canal que tenemos en el servidor de Discord.
     
     
     //Buscar el canal y enviar el mensaje.
