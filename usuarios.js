@@ -12,12 +12,14 @@ export const getUsuarios = async (message) => {
             username: member.user.username,
             bot: member.user.bot,
         }));
+        const humans = users.filter((u) => !u.bot).length;
+        const bots = users.length - humans;
 
         const json = JSON.stringify(users, null, 2);
-        const body = json.length > 1900 ? `${json.slice(0, 1900)}\n...` : json;
-        await message.reply(`\`\`\`json\n${body}\n\`\`\``);
+        const body = json.length > 1700 ? `${json.slice(0, 1700)}\n...` : json;
+        await message.reply(`👥 ${users.length} miembros (${humans} personas, ${bots} bots)\n\`\`\`json\n${body}\n\`\`\``);
     } catch (error) {
         console.error("Error al obtener los usuarios:", error);
-        await message.reply("❌ No pude obtener la lista de usuarios.");
+        await message.reply("❌ No pude obtener la lista de usuarios. Revisa el intent de miembros en Discord Developer Portal.");
     }
 };

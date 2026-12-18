@@ -37,6 +37,12 @@ const numerosSecretos = new Map();
 
 export const adivina = async (message) => {
     const userId = message.author.id;
+    const intento = Number.parseInt(message.content.trim().split(/\s+/)[1], 10);
+
+    if (Number.isNaN(intento) || intento < 1 || intento > 100) {
+        await message.reply("❌ Uso: `!adivina 42` (número entre 1 y 100).");
+        return;
+    }
 
     if (!numerosSecretos.has(userId)) {
         numerosSecretos.set(userId, Math.floor(Math.random() * 100) + 1);
@@ -45,13 +51,6 @@ export const adivina = async (message) => {
     const numeroSecreto = numerosSecretos.get(userId);
 
     try {
-        const intento = Number.parseInt(message.content.split(/\s+/)[1], 10);
-
-        if (Number.isNaN(intento)) {
-            await message.reply("❌ Debes ingresar un número. Ejemplo: `!adivina 42`");
-            return;
-        }
-
         if (intento === numeroSecreto) {
             const msg = await message.reply("🎉 ¡Felicidades! Adivinaste el número. ¿Te ha gustado?");
             await msg.react("✅");

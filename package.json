@@ -1,21 +1,25 @@
 {
   "name": "mi-bot-discord",
   "version": "1.0.0",
+  "description": "Bot de Discord de ejemplo para DAW2 (discord.js + comandos + IA con OpenCode).",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "check": "node --check index.js && node --check IA.js && node --check games.js && node --check jokes.js && node --check usuarios.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "discord.js": "^14.28.1",
-    "dotenv": "^18.0.10",
-    "node-fetch": "^3.3.2",
-    "nodemon": "^3.1.14"
+    "discord.js": "^14.25.1",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
   }
 }

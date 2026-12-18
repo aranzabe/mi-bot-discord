@@ -39,25 +39,28 @@ Esa URL la pegamos tal cual en un navegador y seguimos las instrucciones para a�
 npm install
 ```
 
-Dependencias principales del proyecto: `discord.js`, `dotenv`, `node-fetch`, `nodemon`.
+Dependencias principales: `discord.js` y `dotenv`. `nodemon` está como dependencia de desarrollo para recarga en modo desarrollo.
 
 ### 2.2. Configurar el entorno (`.env`)
 
-Crea un archivo `.env` en la carpeta del proyecto con el token del bot y (opcional) el modelo de OpenCode:
+Copia `.env.example` a `.env` y rellena los valores:
 
 ```env
 DISCORD_TOKEN=TU_TOKEN_AQUI
 OPENCODE_MODEL=opencode/iceman-free
+CANAL_ID=ID_DEL_CANAL_OPCIONAL
 ```
 
-- `DISCORD_TOKEN`: token del bot generado en el Discord Developer Portal (obligatorio).
-- `OPENCODE_MODEL`: modelo que usará OpenCode en `!chat` (opcional; por defecto `opencode/iceman-free`).
+- `DISCORD_TOKEN`: token del bot (obligatorio).
+- `OPENCODE_MODEL`: modelo usado por `!chat` (opcional; por defecto `opencode/iceman-free`).
+- `CANAL_ID`: canal donde enviar el mensaje de arranque (opcional). Si no se indica, el bot solo registra la conexión en consola.
 
 ### 2.3. Estructura del código
 
 - `index.js`: crea el cliente de Discord, registra los eventos y enruta los comandos.
-- `IA.js`: módulo de IA; ejecuta `opencode run` para responder al comando `!chat`.
+- `IA.js`: ejecuta `opencode run` para responder al comando `!chat`.
 - `usuarios.js`, `jokes.js`, `games.js`: lógica de usuarios, chistes/memes y juegos.
+- `.env.example`: plantilla de configuración (sin secretos).
 
 Fragmento principal (`index.js`):
 
@@ -120,7 +123,7 @@ El bot no mantiene una conversación libre: **reacciona a comandos** que empieza
 5. **Comandos con argumento**:
    - `!adivina 42`: el número se lee del propio mensaje.
    - `!chat ¿qué es Node.js?`: todo lo que va después de `!chat` se extrae como prompt y se envía a la IA.
-6. **Mensaje de arranque**: cuando el bot se conecta (`ClientReady`), muestra por consola la lista de canales (nombre e ID) y puede enviar un mensaje de "bot listo" al canal configurado en `index.js` (`canalID`).
+6. **Mensaje de arranque**: cuando el bot se conecta (`ClientReady`), puede enviar un mensaje de "bot listo" al canal configurado en `.env` (`CANAL_ID`). Si no se configura, no envía nada.
 
 Ejemplo de diálogo típico:
 
@@ -137,35 +140,16 @@ Bot:     (respuesta) ⬆️ Es un número mayor.
 
 ### 2.5. Módulo de IA (`IA.js`) y `!chat`
 
-El comando `!chat` permite preguntar a una IA desde Discord. La implementación está en `IA.js` y **no usa la API de OpenAI directamente**: delega la generación de texto al CLI de OpenCode instalado en el sistema.
+`!chat` delega la generación al CLI de OpenCode instalado en el sistema (no usa API de OpenAI directamente).
 
-**Flujo interno:**
-1. `index.js` detecta `!chat`, extrae el mensaje del usuario (`message.content.slice("!chat".length).trim()`) y llama a `chatAI(message, userMessage)`.
-2. `chatAI` muestra el indicador "escribiendo..." (`message.channel.sendTyping()`).
-3. Se lanza un proceso hijo con `spawn`:
-   ```bash
-   opencode run --format json -m <modelo> "<prompt>"
-   ```
-4. El módulo recoge la salida JSON por líneas, se queda con los eventos de tipo `text` y concatena el texto (`part.text`).
-5. La respuesta se recorta a 2000 caracteres (límite de Discord) y se envía con `message.reply(...)`.
-6. Si hay error o timeout (60 s), el bot responde con un mensaje de error.
+**Flujo:** `index.js` extrae el texto → `chatAI` muestra "typing" → ejecuta `opencode run --format json -m <modelo> "<prompt>"` → recoge eventos `text` y responde (máx. 2000 chars, timeout 60 s).
 
-**Qué hace falta para que funcione:**
-- **Node.js** y las dependencias del proyecto (`npm install`).
-- **OpenCode CLI instalado** en el sistema y disponible en el `PATH` (el comando `opencode` debe poder ejecutarse desde la terminal).
-- **OpenCode configurado/autenticado** en esa máquina, con acceso al modelo indicado.
-- El modelo configurado en `OPENCODE_MODEL` (o el predeterminado `opencode/iceman-free`) debe estar disponible.
-
-Comprobación rápida en terminal:
+Requisitos: `opencode` en el `PATH`, autenticado y con acceso al modelo (`OPENCODE_MODEL`).
 
 ```bash
 opencode --version
 opencode run -m opencode/iceman-free "Di hola en una frase"
 ```
-
-Si esos comandos funcionan en tu terminal, el bot también podrá usar `!chat`.
-
-> Nota: este módulo no necesita `OPENAI_API_KEY`; usa la configuración local de OpenCode.
 
 ### 2.6. Ejecutar el bot
 
@@ -175,20 +159,7 @@ npm run dev
 
 (o `npm start` / `node index.js`)
 
-Al conectarse, el bot muestra por consola los canales del servidor (nombre e ID), útil para configurar el canal donde enviar el mensaje de bienvenida:
-
-```text
-Lista de canales en el servidor:
-Información - ID: 1338800303675281489
-bienvenida-y-reglas - ID: 1338800303675281490
-anuncios - ID: 1338800303675281491
-recursos - ID: 1338800303675281492
-Canales de texto - ID: 1338800303675281493
-general - ID: 1338800303675281494
-...
-```
-
-Con ese ID puedes enviar el mensaje de arranque a un canal concreto (o a varios) desde `index.js` usando `client.channels.cache.get(canalID)`.
+Si configuras `CANAL_ID` en `.env`, al conectarse el bot enviará ahí el mensaje de bienvenida con la lista de comandos. El ID de canal se obtiene en Discord (modo desarrollador → clic derecho sobre el canal → "Copiar ID").
 
 ### 2.7. Comandos y pruebas en Discord
 
@@ -214,6 +185,8 @@ Con ese ID puedes enviar el mensaje de arranque a un canal concreto (o a varios)
   ![Comando chat](Programación_del_Bot_en_Node/image_6.png)
 
 - **`!help`**: muestra la lista de comandos disponibles.
+
+- **`!ping`**: comprueba latencia/respuesta del bot.
 
 - **`!salir`**: el bot se despide y se desconecta.
 
